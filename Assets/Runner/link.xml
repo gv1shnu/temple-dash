@@ -1,0 +1,7 @@
+<linker>
+  <!-- Cylinder primitives (logs, coins, tree trunks) come with a CapsuleCollider. No script names it,
+       so a web build would strip it and log an error for every cylinder. -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all" />
+  </assembly>
+</linker>

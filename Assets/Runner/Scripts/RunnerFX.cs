@@ -12,13 +12,11 @@ public class RunnerFX : MonoBehaviour
 
     ParticleSystem dust, puff, sparkle, debris, shieldBreak;
     Transform shieldRing, magnetRing, multiRing;
-    Material baseMat;
     Mesh cube;
 
     void Start()
     {
         var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        baseMat = temp.GetComponent<Renderer>().sharedMaterial;
         cube = temp.GetComponent<MeshFilter>().sharedMesh;
         Destroy(temp);
 
@@ -177,12 +175,8 @@ public class RunnerFX : MonoBehaviour
 
     Material Tinted(Color c, float emission)
     {
-        var m = new Material(baseMat) { color = c };
-        if (emission > 0f)
-        {
-            m.EnableKeyword("_EMISSION");
-            m.SetColor("_EmissionColor", c * emission);
-        }
+        var m = new Material(emission > 0f ? RunnerMaterials.Glow : RunnerMaterials.Lit) { color = c };
+        if (emission > 0f) m.SetColor("_EmissionColor", c * emission);
         return m;
     }
 }

@@ -3,8 +3,11 @@
 ![Unity](https://img.shields.io/badge/unity-6-222222)
 ![C#](https://img.shields.io/badge/C%23-scripts-68217A)
 ![Rendering](https://img.shields.io/badge/rendering-URP-0B7285)
+![Web](https://img.shields.io/badge/web-WebGL-990000)
 
 An endless 3D runner in the spirit of Temple Run, built in Unity 6 (URP). Run along a temple path over a misty jungle chasm, switch lanes, jump logs and gaps, slide under archways, grab coins and power-ups, and stay ahead of the rolling boulder.
+
+**[Play in your browser](https://www.vishnugandarapu.in/temple-dash/)** - free, nothing to install, on a computer or a phone.
 
 ![Start screen](Docs/screenshots/menu.jpg)
 
@@ -59,6 +62,10 @@ Everything is built from primitives and code. The only imported asset is the rob
 2. Open `Assets/Scenes/SampleScene.unity` and press Play.
 
 To set it up in a fresh scene, use **Tools → Runner → Build Runner Scene**, then **Tools → Runner → Add Robot Character**.
+
+## Web build
+
+A push to `main` builds the web version with GitHub Actions and publishes it to GitHub Pages. The one-time setup is described at the top of `.github/workflows/deploy-web.yml`. To build it yourself, choose **File → Build Profiles → Web**; the page around the game is in `Assets/WebGLTemplates/TempleDash`.
 
 ## Project layout
 

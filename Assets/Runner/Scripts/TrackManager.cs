@@ -474,10 +474,7 @@ public class TrackManager : MonoBehaviour
 
     void CreateMaterials()
     {
-        // Borrow the pipeline's default lit material (works in Built-in and URP).
-        GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Material baseMat = temp.GetComponent<Renderer>().sharedMaterial;
-        DestroyImmediate(temp);
+        Material baseMat = RunnerMaterials.Lit, glowMat = RunnerMaterials.Glow;
 
         floorMat = Tint(baseMat, Color.white);
         floorMat.mainTexture = MakeFloorTexture();
@@ -486,13 +483,13 @@ public class TrackManager : MonoBehaviour
         logMat       = Tint(baseMat, new Color(0.95f, 0.66f, 0.22f));   // amber = jump
         wallMat      = Tint(baseMat, new Color(0.74f, 0.25f, 0.21f));   // red = dodge
         barMat       = Tint(baseMat, new Color(0.20f, 0.55f, 0.62f));   // teal = slide
-        coinMat      = Tint(baseMat, new Color(1.00f, 0.80f, 0.15f));
+        coinMat      = Tint(glowMat, new Color(1.00f, 0.80f, 0.15f));
         trunkMat     = Tint(baseMat, new Color(0.36f, 0.25f, 0.16f));
         leafMat      = Tint(baseMat, new Color(0.22f, 0.45f, 0.20f));
         groundMat    = Tint(baseMat, new Color(0.18f, 0.30f, 0.17f));
-        shieldMat    = Tint(baseMat, new Color(0.30f, 0.85f, 1.00f));
-        magnetMat    = Tint(baseMat, new Color(0.85f, 0.20f, 0.75f));
-        multiMat     = Tint(baseMat, new Color(0.30f, 0.90f, 0.35f));
+        shieldMat    = Tint(glowMat, new Color(0.30f, 0.85f, 1.00f));
+        magnetMat    = Tint(glowMat, new Color(0.85f, 0.20f, 0.75f));
+        multiMat     = Tint(glowMat, new Color(0.30f, 0.90f, 0.35f));
         voidMat      = Tint(baseMat, new Color(0.05f, 0.04f, 0.04f));
         foreach (var m in new[] { coinMat, shieldMat, magnetMat, multiMat }) Emissive(m, 0.35f);
     }
@@ -506,7 +503,6 @@ public class TrackManager : MonoBehaviour
 
     static void Emissive(Material m, float strength)
     {
-        m.EnableKeyword("_EMISSION");
         m.SetColor("_EmissionColor", m.color * strength);
         m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
     }

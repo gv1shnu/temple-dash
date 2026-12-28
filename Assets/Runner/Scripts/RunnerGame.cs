@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Game flow: menu -> 3-2-1 -> run -> (pause) -> death (hit-stop, shake) -> game over.
@@ -40,7 +41,14 @@ public class RunnerGame : MonoBehaviour
 
     void Awake()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // The browser sets the pace: a fixed target would run on a timer and stutter.
+        Application.targetFrameRate = -1;
+        // The mobile quality level renders at 80%. Computers can afford every pixel.
+        if (!Application.isMobilePlatform) UniversalRenderPipeline.asset.renderScale = 1f;
+#else
         Application.targetFrameRate = 60;
+#endif
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
         gameObject.AddComponent<RunnerAtmosphere>();
     }

@@ -1,0 +1,103 @@
+# Builds the game for the web and publishes it to GitHub Pages at
+# https://www.vishnugandarapu.in/temple-dash/ (the account's custom Pages domain).
+#   - Push to main: build and publish.
+#   - Push to a web-* branch, or a pull request: build only. The result is kept as an artifact to try.
+#
+# One-time setup:
+#   - Repo Settings -> Pages -> Source: "GitHub Actions".
+#   - Repo secrets UNITY_EMAIL, UNITY_PASSWORD (Unity Personal account; activated per run).
+#
+# The build relies on the "Decompression Fallback" player setting: Pages can't send Content-Encoding
+# headers for the Brotli files, so the loader unpacks them itself.
+name: Build and deploy
+
+on:
+  push:
+    branches: [main, 'web-*']
+    paths-ignore: ['**.md', 'Docs/**'] # text only: nothing to rebuild
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120 # the first build has no Library cache and takes much longer than later ones
+    steps:
+      - name: Check the Unity secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add the repo secrets UNITY_EMAIL and UNITY_PASSWORD, then run this again."
+            exit 1
+          fi
+
+      # The Unity editor image is several GB; reclaim runner disk space first.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v2.0.0
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: false
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Caching Library/ turns a full asset import (the slowest part) into an incremental one.
+      - name: Cache Library
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-WebGL-
+
+      - name: Build
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildName: TempleDash
+          versioning: None
+          # Pinned: resolving "latest" calls the GitHub API unauthenticated and can hit a 403 rate limit.
+          cliVersion: v0.1.72
+
+      - name: Collect the site
+        run: |
+          sudo chown -R "$USER" build
+          mv build/WebGL/TempleDash site
+          ls -lR site
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

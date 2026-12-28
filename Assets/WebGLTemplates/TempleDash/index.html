@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <meta name="description" content="An endless temple runner in your browser: switch lanes, jump logs and gaps, slide under archways, and stay ahead of the boulder.">
+    <meta name="theme-color" content="#2b2119">
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #2b2119;
+        color: #f3e6d0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      /* touch-action: a swipe steers the runner, it must not scroll or refresh the page. */
+      #canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: none;
+        background: #2b2119;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 24px;
+        text-align: center;
+        pointer-events: none;
+      }
+      #loading[hidden], #message[hidden], #fullscreen[hidden] { display: none; }
+      #loading h1 { margin: 0; font-size: 40px; letter-spacing: 0.06em; text-transform: uppercase; color: #ffd140; }
+      #loading p { margin: 0; font-size: 15px; line-height: 1.5; }
+      #bar { width: 240px; max-width: 70vw; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+      #fill { width: 0; height: 100%; background: #db8f33; transition: width 0.15s ease-out; }
+      #message {
+        position: fixed;
+        left: 50%;
+        top: 12px;
+        transform: translateX(-50%);
+        max-width: 80%;
+        padding: 10px 14px;
+        border-radius: 6px;
+        background: rgba(110, 30, 25, 0.92);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      #fullscreen {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        font-size: 18px;
+        cursor: pointer;
+        opacity: 0.6;
+      }
+      #fullscreen:hover, #fullscreen:focus-visible { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="-1" aria-label="{{{ PRODUCT_NAME }}}"></canvas>
+    <div id="loading">
+      <h1>{{{ PRODUCT_NAME }}}</h1>
+      <div id="bar" role="progressbar" aria-label="Loading"><div id="fill"></div></div>
+      <p>Arrow keys or swipes: left and right to change lane, up to jump, down to slide.</p>
+    </div>
+    <div id="message" role="alert" hidden></div>
+    <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen" hidden>&#x26F6;</button>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("canvas");
+
+      function showMessage(text, type) {
+        if (type !== "error") return console.warn(text);
+        $("message").textContent = text;
+        $("message").hidden = false;
+      }
+
+      // A hidden tab makes no sound. The game stops while hidden, but its last sounds would play on.
+      const sounds = [];
+      for (const name of ["AudioContext", "webkitAudioContext"]) {
+        const Real = window[name];
+        if (Real) window[name] = class extends Real { constructor(...a) { super(...a); sounds.push(this); } };
+      }
+      document.addEventListener("visibilitychange", () =>
+        sounds.forEach((s) => (document.hidden ? s.suspend() : s.resume()).catch(() => {})));
+
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      const script = document.createElement("script");
+      script.src = "Build/{{{ LOADER_FILENAME }}}";
+      script.onerror = () => showMessage("The game could not be downloaded. Check your connection and reload.", "error");
+      script.onload = () => createUnityInstance(canvas, {
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: showMessage,
+        // 2x is already crisp; a phone's full 3x costs a lot of frames.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      }, (progress) => { $("fill").style.width = 100 * progress + "%"; }).then((game) => {
+        $("loading").hidden = true;
+        canvas.focus();
+        // iPhones have no fullscreen for pages, so the button stays hidden there.
+        if (document.fullscreenEnabled) {
+          $("fullscreen").hidden = false;
+          $("fullscreen").onclick = () => { game.SetFullscreen(1); canvas.focus(); };
+        }
+      }).catch((error) => {
+        $("loading").hidden = true;
+        showMessage("The game could not start: " + (error.message || error), "error");
+      });
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

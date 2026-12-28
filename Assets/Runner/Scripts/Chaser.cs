@@ -22,9 +22,7 @@ public class Chaser : MonoBehaviour
         Destroy(ball.GetComponent<Collider>());
         ball.SetParent(transform, false);
         ball.localScale = Vector3.one * radius * 2f;
-        var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        var mat = new Material(temp.GetComponent<Renderer>().sharedMaterial) { color = new Color(0.42f, 0.38f, 0.33f) };
-        Destroy(temp);
+        var mat = new Material(RunnerMaterials.Lit) { color = new Color(0.42f, 0.38f, 0.33f) };
         ball.GetComponent<Renderer>().sharedMaterial = mat;
 
         // A few chunky "carvings" so the roll is visible
