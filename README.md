@@ -1,5 +1,9 @@
 # Temple Dash
 
+![Unity](https://img.shields.io/badge/unity-6-222222)
+![C#](https://img.shields.io/badge/C%23-scripts-68217A)
+![Rendering](https://img.shields.io/badge/rendering-URP-0B7285)
+
 An endless 3D runner in the spirit of Temple Run, built in Unity 6 (URP). Run along a temple path over a misty jungle chasm, switch lanes, jump logs and gaps, slide under archways, grab coins and power-ups, and stay ahead of the rolling boulder.
 
 ![Start screen](Docs/screenshots/menu.jpg)
