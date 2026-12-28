@@ -194,7 +194,8 @@ public class RunnerUI : MonoBehaviour
         AddOutline(tap, 3);
         tap.gameObject.AddComponent<Pulse>();
 
-        var help = Label(menuPanel.transform, "Swipe or arrows: ← → change lane   ↑ jump   ↓ slide",
+        // Words, not arrow signs: the font has none in a web build, and there is no system font to borrow from.
+        var help = Label(menuPanel.transform, "Swipe or use the arrow keys\nSideways: change lane   Up: jump   Down: slide",
                          36, new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleCenter);
         Place(help.rectTransform, new Vector2(0.5f, 0.22f), new Vector2(1000, 120));
         AddOutline(help, 2);
